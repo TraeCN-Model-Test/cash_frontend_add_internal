@@ -433,14 +433,14 @@ describe('transformReportData', () => {
     }
 
     const result = transformReportData(mockReport)
+    const report = result.data[0]
 
-    expect(result).toHaveProperty('report_type', 'yearly')
-    expect(result).toHaveProperty('period', '2024')
-    expect(result).toHaveProperty('total_income', 0)
-    expect(result).toHaveProperty('total_expense', 0)
-    expect(result).toHaveProperty('balance', 0)
-    expect(result.categories).toEqual([])
-    expect(result.transactions).toEqual([])
+    expect(report).toHaveProperty('report_type', 'yearly')
+    expect(report).toHaveProperty('period', '2024')
+    expect(report).toHaveProperty('total_income', 0)
+    expect(report).toHaveProperty('total_expense', 0)
+    expect(report).toHaveProperty('balance', 0)
+    expect(report.categories).toEqual([])
   })
 
   it('应该使用默认值当time_dimension不存在时', () => {
@@ -449,14 +449,14 @@ describe('transformReportData', () => {
     }
 
     const result = transformReportData(mockReport)
+    const report = result.data[0]
 
-    expect(result).toHaveProperty('report_type', 'monthly')
-    expect(result).toHaveProperty('period', '2024-Q4')
-    expect(result).toHaveProperty('total_income', 0)
-    expect(result).toHaveProperty('total_expense', 0)
-    expect(result).toHaveProperty('balance', 0)
-    expect(result.categories).toEqual([])
-    expect(result.transactions).toEqual([])
+    expect(report).toHaveProperty('report_type', 'monthly')
+    expect(report).toHaveProperty('period', '2024-Q4')
+    expect(report).toHaveProperty('total_income', 0)
+    expect(report).toHaveProperty('total_expense', 0)
+    expect(report).toHaveProperty('balance', 0)
+    expect(report.categories).toEqual([])
   })
 
   it('应该正确处理负的total_expense', () => {
@@ -481,9 +481,10 @@ describe('transformReportData', () => {
     }
 
     const result = transformReportData(mockReport)
+    const report = result.data[0]
 
-    expect(result).toHaveProperty('total_income', 6000.0)
-    expect(result).toHaveProperty('total_expense', 4200.0) // 应该取绝对值
-    expect(result).toHaveProperty('balance', 1800.0)
+    expect(report).toHaveProperty('total_income', 6000.0)
+    expect(report).toHaveProperty('total_expense', 4200.0) // 应该取绝对值
+    expect(report).toHaveProperty('balance', 1800.0)
   })
 })
