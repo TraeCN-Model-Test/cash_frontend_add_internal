@@ -89,14 +89,11 @@
       </el-tab-pane>
       
       <el-tab-pane label="财务报表" name="reports">
-        <DataList
-          title="财务报表"
-          :data="reports"
-          :columns="reportColumns"
-          :loading="loading"
-          :pagination="reportsPagination"
-          @page-change="handleReportsPageChange"
-        />
+        <ReportDisplay v-if="currentReport" :report-data="currentReport" />
+        <div v-else-if="!loading" class="no-data">
+          <el-icon size="60" color="#909399"><Document /></el-icon>
+          <p>暂无报表数据</p>
+        </div>
       </el-tab-pane>
     </el-tabs>
   </div>
@@ -106,6 +103,7 @@
 import { ref, reactive, onMounted } from 'vue'
 import FilterForm from '../components/FilterForm.vue'
 import DataList from '../components/DataList.vue'
+import ReportDisplay from '../components/ReportDisplay.vue'
 import { List, Wallet, Document } from '@element-plus/icons-vue'
 import { ElMessage } from 'element-plus'
 import { getTodos, getTransactions, getReports } from '../api/index.js'
@@ -118,6 +116,7 @@ const activeTab = ref('todos') // 默认显示待办事项
 const todos = ref([])
 const transactions = ref([])
 const reports = ref([])
+const currentReport = ref(null)
 const todosCount = ref(0)
 const transactionsCount = ref(0)
 const reportsCount = ref(0)
@@ -198,6 +197,9 @@ const fetchTabData = async (params = {}) => {
     else if (activeTab.value === 'reports') {
       result = await getReports(params)
       // 报表数据可能是单个对象或数组
+      reports.value = result?.data || []
+      currentReport.value = reports.value[0] || null
+      reportsCount.value = reports.value.length
       if (result?.data) {
         reports.value = result.data
         // 修复：从pagination对象中获取total字段
@@ -573,5 +575,20 @@ const handleReportsPageChange = (page) => {
   color: #c0c4cc;
   font-style: italic;
   font-size: 12px;
+}
+
+/* 无数据状态样式 */
+.no-data {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  height: 400px;
+  color: #909399;
+}
+
+.no-data p {
+  margin-top: 20px;
+  font-size: 16px;
 }
 </style>

@@ -117,18 +117,21 @@ export const transformTransactionData = (backendData) => {
 export const transformReportData = (backendData) => {
   if (!backendData) return null
   
+  // 从summary对象或直接从backendData获取数据
+  const summary = backendData.summary || backendData
+  
   // 报表API返回的是单个报表对象，不是列表，所以不需要处理items数组
   // 直接返回转换后的单个报表对象
   const report = {
     id: Date.now(), // 生成临时ID
     report_type: backendData.time_dimension || 'monthly', // 使用report_type替代time_dimension，并提供默认值
     period: backendData.period,
-    total_income: backendData.total_income || 0,
-    total_expense: Math.abs(backendData.total_expense || 0), // 确保total_expense是绝对值
-    balance: backendData.balance || 0,
-    transaction_count: backendData.transaction_count || 0,
+    total_income: summary.total_income || 0,
+    total_expense: Math.abs(summary.total_expense || 0), // 确保total_expense是绝对值
+    balance: summary.balance || summary.net_amount || 0, // 支持balance或net_amount
+    transaction_count: summary.transaction_count || 0,
     generated_at: new Date().toISOString(), // 添加生成时间
-    categories: backendData.category_stats || {},
+    categories: backendData.category_stats || backendData.categories || {}, // 支持category_stats或categories
     has_data: backendData.has_data || false,
     comparison: backendData.comparison || {}
   }
